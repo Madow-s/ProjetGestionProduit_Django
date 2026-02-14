@@ -1,0 +1,113 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <div class="row">
+
+        <!-- Colonne Formulaire -->
+        <div class="col-md-4">
+
+            <form action="{% url 'ajouterProduit' %}" method="POST">
+                {% csrf_token %}
+            <h4 class="text-center">Ajouter un produit</h4>
+                <div class="mb-3">
+                    <label class="form-label">Nom :</label>
+                    <input type="text" name="nome" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description :</label>
+                    <textarea name="description" class="form-control" required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Prix :</label>
+                    <input type="number" step="0.01" name="prix" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Catégorie :</label>
+                    <select name="category" class="form-select" required>
+                        <option value="">-- Sélectionnez une catégorie --</option>
+                        {% for cat in cats %}
+                            <option value="{{ cat.id }}">{{ cat.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="w-100">
+                    Enregistrer
+                </button>
+                  {% if messages %}
+                <ul>
+                    {% for message in messages %}
+                        <li style="color: {% if message.tags == 'success' %}green{% else %}red{% endif %};">
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            </form>
+        </div>
+
+        <!-- Colonne Table -->
+        <div class="col-md-8">
+            {% if produits %}
+
+                <table class="table table-bordered table-striped">
+                    <thead class="table-light">
+                        <tr coldspan="6">
+                            <h4 class="text-center">Liste des produits</h4>
+                        </tr>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Description</th>
+                            <th>Prix</th>
+                            <th>Catégorie</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prod in produits %}
+                        <tr>
+                            <td>{{ prod.id }}</td>
+                            <td>{{ prod.nome }}</td>
+                            <td>{{ prod.description }}</td>
+                            <td>{{ prod.prix }}</td>
+                            <td>{{ prod.category.nome }}</td>
+                            <td class="row mx-1">
+                                <a href="{% url 'editProduit' prod.id %}" class="btn btn" >Edit</a>
+                                <a href="{% url 'deleteProduit' prod.id %}" class="btn delete" onclick="return confirm('Supprimer ce produit ?');">Del</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                <div class="d-flex justify-content-center">
+                    {% if produits.has_previous %}
+                        <a href="?page=1" class="btn edit mx-1">«</a>
+                        <a href="?page={{ produits.previous_page_number }}" class="btn edit mx-1">⟵</a>
+                    {% endif %}
+
+                    <span class="mx-2 align-self-center">
+                        Page {{ produits.number }} / {{ produits.paginator.num_pages }}
+                    </span>
+
+                    {% if produits.has_next %}
+                        <a href="?page={{ produits.next_page_number }}" class="btn edit mx-1">⟶</a>
+                        <a href="?page={{ produits.paginator.num_pages }}" class="btn edit mx-1">»</a>
+                    {% endif %}
+                </div>
+
+            {% else %}
+                <p>Aucun produit pour le moment.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

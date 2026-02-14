@@ -1,0 +1,42 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2>Ajouter une catégorie</h2>
+
+    <form action="{% url 'ajoutCategorie' %}" method="POST">
+    {% csrf_token %}
+    <label>Nom :</label>
+    <input type="text" name="nome" required><br><br>
+
+    <label>Description :</label>
+    <textarea name="description" required></textarea><br><br>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+
+{% if categorie %}
+<h3>Liste des catégories existantes</h3>
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Description</th>
+        <th>Action</th>
+    </tr>
+    {% for cat in categorie %}
+    <tr>
+        <td>{{ cat.id }}</td>
+        <td>{{ cat.nome }}</td>
+        <td>{{ cat.description }}</td>
+        <td>
+            <a href="{% url 'editCategorie' cat.id %}" class="btn edit">Éditer</a>
+            <a href="{% url 'deleteCategorie' cat.id %}" class="btn delete" onclick="return confirm('Supprimer ce produit ?');">Supprimer</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>Aucune catégorie pour le moment.</p>
+{% endif %}
+
+{% endblock %}
